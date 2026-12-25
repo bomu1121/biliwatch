@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>待看</title>
+    <script>
+      ;(() => {
+        const params = new URLSearchParams(location.search)
+        const mode = params.get('mode')
+        if (mode === 'dark' || mode === 'light') document.documentElement.dataset.mode = mode
+        const bg = params.get('bg')
+        if (bg) document.documentElement.style.setProperty('--shell-canvas', bg)
+      })()
+    </script>
+    <link rel="icon" href="./src/assets/icon.svg" />
+    <link rel="stylesheet" href="./src/styles/workbench-base.css" />
+    <link rel="stylesheet" href="./src/app.css" />
+  </head>
+  <body>
+    <div id="app" class="bw-app wf-app">
+      <aside class="bw-side">
+        <div class="bw-side-head">
+          <span class="bw-side-title">收藏夹</span>
+          <button id="newFolderBtn" class="wf-icon-btn" type="button" aria-label="新建收藏夹" title="新建收藏夹"></button>
+        </div>
+        <nav id="folderNav" class="bw-folder-nav" aria-label="收藏夹"></nav>
+        <div class="bw-side-foot">
+          <span class="bw-side-foot-dot" aria-hidden="true"></span>
+          <span>视频与收藏夹随文溯同步</span>
+        </div>
+      </aside>
+
+      <main class="bw-main">
+        <header class="bw-top">
+          <div class="bw-title-block">
+            <h1>待看</h1>
+            <span id="countMeta" class="bw-count-meta"></span>
+          </div>
+          <div class="bw-toolbar">
+            <label class="wf-search bw-search">
+              <span id="searchIcon" aria-hidden="true"></span>
+              <input id="searchInput" type="search" placeholder="搜索标题或 UP 主" aria-label="搜索标题或 UP 主" autocomplete="off" />
+            </label>
+            <label class="bw-sort-wrap" title="排序方式">
+              <span id="sortIcon" aria-hidden="true"></span>
+              <select id="sortSelect" class="wf-select bw-sort" aria-label="排序方式">
+                <option value="manual">手动排序</option>
+                <option value="added">最近添加</option>
+                <option value="opened">最近打开</option>
+                <option value="title">标题</option>
+                <option value="duration">时长</option>
+                <option value="author">UP 主</option>
+              </select>
+            </label>
+            <button id="autoBtn" class="wf-icon-btn" type="button" aria-label="自动整理收藏夹" title="自动整理收藏夹"></button>
+            <button id="chromeBtn" class="wf-btn bw-action-btn" type="button" title="读取 Chrome 本机会话中的 B 站视频页">
+              <span id="chromeIcon" aria-hidden="true"></span>
+              <span>收 Chrome</span>
+            </button>
+            <button id="importBtn" class="wf-btn wf-btn-primary" type="button">
+              <span id="importIcon" aria-hidden="true"></span>
+              <span>导入</span>
+            </button>
+            <button id="syncBtn" class="wf-btn wf-btn-ghost bw-sync-btn" type="button" aria-haspopup="dialog">
+              <span id="syncIcon" aria-hidden="true"></span>
+              <span id="syncLabel">同步</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="progress" class="bw-progress" hidden>
+          <span class="wf-quiet-line bw-progress-line" aria-hidden="true"></span>
+          <span id="progressText">正在读取待看…</span>
+        </div>
+
+        <section id="content" class="bw-content" aria-label="视频列表">
+          <div id="grid" class="bw-grid"></div>
+          <div id="empty" class="bw-empty" hidden>
+            <div class="bw-empty-mark" aria-hidden="true"></div>
+            <h2 id="emptyTitle">这里还没有视频</h2>
+            <p id="emptyDesc">把 Chrome 里打开着的 B 站视频收进来，或粘贴几条链接。</p>
+            <div class="bw-empty-actions">
+              <button id="emptyChromeBtn" class="wf-btn wf-btn-primary" type="button">收 Chrome 标签页</button>
+              <button id="emptyImportBtn" class="wf-btn" type="button">粘贴链接</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="popoverRoot"></div>
+      <div id="overlayRoot"></div>
+      <div id="menuRoot"></div>
+      <div id="toastRoot" class="bw-toasts" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

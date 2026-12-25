@@ -1,0 +1,13 @@
+{
+  "name": "biliwatch-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilibili watch-later shelf for Wensu, with covers, folders, manual order and host sync.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "styles:check": "node tools/check-workbench-style.mjs",
+    "verify": "npm run build && npm run styles:check && node tools/verify.mjs",
+    "install:local": "npm run build && node tools/install-local.mjs"
+  }
+}

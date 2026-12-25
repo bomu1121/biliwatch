@@ -1,0 +1,42 @@
+{
+  "id": "biliwatch.workbench",
+  "name": "待看",
+  "version": "0.1.0",
+  "apiVersion": 2,
+  "minAppVersion": "0.1.0",
+  "description": "把 Chrome 里散落的 B 站视频收进一个带封面、收藏夹、手动排序和同步的待看列表；点击时用系统默认浏览器打开。",
+  "author": "yebian",
+  "license": "MIT",
+  "features": [
+    "B 站风格封面卡片：标题、UP 主、时长和播放量",
+    "从 Chrome 会话收束视频，也支持粘贴链接或导入书签/文本",
+    "手动或自动建立收藏夹，并按标题规则自动归类",
+    "拖拽调整手动顺序，也可按时间、标题、时长和 UP 主排序",
+    "列表与收藏夹进入文溯同步表，随现有云同步跨设备同步",
+    "点击视频用系统默认浏览器打开，并记录最近打开时间"
+  ],
+  "icon": "assets/icon.svg",
+  "main": "main.js",
+  "permissions": [
+    "watch:read",
+    "watch:write",
+    "network:*.hdslb.com",
+    "storage:readwrite"
+  ],
+  "panels": [
+    {
+      "id": "workbench",
+      "title": "待看",
+      "url": "https://biliwatch.invalid/",
+      "local": "index.html",
+      "width": 1360,
+      "height": 880,
+      "context": "workbench",
+      "capabilities": [
+        "watch.read",
+        "watch.write"
+      ],
+      "fields": []
+    }
+  ]
+}
