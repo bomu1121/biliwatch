@@ -6,6 +6,8 @@
   "minAppVersion": "0.1.0",
   "description": "把 Chrome 里散落的 B 站视频收进一个带封面、收藏夹、手动排序和同步的待看列表；点击时用系统默认浏览器打开。",
   "author": "yebian",
+  "repository": "https://github.com/bomu1121/biliwatch",
+  "registry": "https://github.com/bomu1121/biliwatch/releases/latest/download/registry.json",
   "license": "MIT",
   "features": [
     "B 站风格封面卡片：标题、UP 主、时长和播放量",

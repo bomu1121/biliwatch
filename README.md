@@ -14,7 +14,10 @@
 
 ## 安装
 
-在文溯仓库执行过新版构建后，在本仓库运行：
+先确保文溯本体已包含 `watch` 宿主能力（`margin` 仓库的 `feat/native-production-facts-ui` 分支），然后二选一：
+
+1. 在 GitHub Releases 下载 `biliwatch.workbench-0.1.0.zip`，打开文溯「插件」页点击「从 ZIP 安装」。
+2. 或在本仓库运行：
 
 ```powershell
 npm run verify
