@@ -66,8 +66,15 @@ function svgIcon(name, size = 16) {
 }
 
 function setIcon(host, name, size = 16) {
-  if (!host) return
-  host.replaceChildren(svgIcon(name, size))
+  if (!host) return null
+  const icon = svgIcon(name, size)
+  host.replaceChildren(icon)
+  return icon
+}
+
+function setActionButton(button, iconName, label, size = 15) {
+  if (!button) return
+  button.replaceChildren(svgIcon(iconName, size), el('span', { text: label }))
 }
 
 function el(tag, attrs = {}, ...children) {
@@ -95,10 +102,10 @@ function el(tag, attrs = {}, ...children) {
 const refs = {
   newFolderBtn: document.getElementById('newFolderBtn'),
   folderNav: document.getElementById('folderNav'),
+  title: document.querySelector('.bw-commandbar .wf-commandbar-title'),
   countMeta: document.getElementById('countMeta'),
   searchIcon: document.getElementById('searchIcon'),
   searchInput: document.getElementById('searchInput'),
-  sortIcon: document.getElementById('sortIcon'),
   sortSelect: document.getElementById('sortSelect'),
   autoBtn: document.getElementById('autoBtn'),
   chromeBtn: document.getElementById('chromeBtn'),
@@ -108,6 +115,8 @@ const refs = {
   syncBtn: document.getElementById('syncBtn'),
   syncIcon: document.getElementById('syncIcon'),
   syncLabel: document.getElementById('syncLabel'),
+  syncFoot: document.getElementById('syncFoot'),
+  syncFootText: document.getElementById('syncFootText'),
   progress: document.getElementById('progress'),
   progressText: document.getElementById('progressText'),
   content: document.getElementById('content'),
@@ -224,6 +233,7 @@ const ui = {
   loading: true,
   busy: '',
   painted: false,
+  hydrated: false,
   active: true,
   loadError: '',
   editingFolder: '',
@@ -608,16 +618,16 @@ function createFolderEditRow() {
 function createFolderRow({ id, label, iconName, count, deletable }) {
   const selected = ui.selectedFolder === id
   const row = el('div', {
-    class: `bw-folder-row${selected ? ' is-selected' : ''}`,
+    class: `wf-sidebar-row bw-folder-row${selected ? ' is-active' : ''}`,
     role: 'button',
     tabindex: '0',
     dataset: { folder: id },
-    'aria-current': selected ? 'true' : undefined,
+    'aria-current': selected ? 'page' : undefined,
     title: label,
   })
-  row.append(el('span', { class: 'bw-folder-icon' }, svgIcon(iconName, 16)))
+  row.append(el('span', { class: 'bw-folder-icon' }, svgIcon(iconName, 15)))
   row.append(el('span', { class: 'bw-folder-name', text: label }))
-  row.append(el('span', { class: 'bw-folder-count', text: String(count) }))
+  row.append(el('span', { class: 'wf-sidebar-count bw-folder-count', text: String(count) }))
   if (deletable) {
     const more = el('button', {
       class: 'bw-folder-more',
@@ -631,6 +641,8 @@ function createFolderRow({ id, label, iconName, count, deletable }) {
       openFolderMenu(id, more.getBoundingClientRect())
     })
     row.append(more)
+  } else {
+    row.append(el('span', { class: 'bw-folder-action-spacer', 'aria-hidden': 'true' }))
   }
   row.addEventListener('click', () => selectFolder(id))
   row.addEventListener('keydown', (event) => {
@@ -739,6 +751,7 @@ function renderHeaderMeta() {
   const visible = visibleVideos()
   const total = state.videos.length
   const watched = state.videos.filter((video) => video.watched).length
+  refs.title.textContent = selectedFolderName()
   if (ui.loadError) {
     refs.countMeta.textContent = '读取失败'
   } else if (ui.search.trim()) {
@@ -748,7 +761,7 @@ function renderHeaderMeta() {
       ? `共 ${total} 个 · 已看 ${watched}`
       : '把 Chrome 里的视频收进来'
   } else {
-    refs.countMeta.textContent = `${selectedFolderName()} · ${visible.length} 个`
+    refs.countMeta.textContent = `${visible.length} 个`
   }
 }
 
@@ -758,15 +771,13 @@ function renderHeaderActions() {
   refs.importBtn.disabled = isBusy() || ui.loading
   refs.newFolderBtn.disabled = isBusy() || ui.loading
   refs.sortSelect.disabled = isBusy() || ui.loading
-  setIcon(
-    refs.chromeIcon,
-    isBusy('chrome') ? 'refresh' : 'download',
-    15,
-  )
-  refs.chromeIcon.classList.toggle('bw-spin', isBusy('chrome'))
+  const chromeBusy = isBusy('chrome')
+  setIcon(refs.chromeIcon, chromeBusy ? 'refresh' : 'download', 15)
+    .classList.toggle('bw-spin', chromeBusy)
   setIcon(refs.importIcon, 'plus', 15)
-  refs.autoBtn.replaceChildren(svgIcon(isBusy('auto') ? 'refresh' : 'sparkles', 16))
-  refs.autoBtn.classList.toggle('bw-spin', isBusy('auto'))
+  const autoBusy = isBusy('auto')
+  setIcon(refs.autoBtn, autoBusy ? 'refresh' : 'sparkles', 15)
+    .classList.toggle('bw-spin', autoBusy)
 }
 
 function renderGrid() {
@@ -946,8 +957,8 @@ function renderEmpty() {
   if (ui.loadError) {
     refs.emptyTitle.textContent = '读取待看失败'
     refs.emptyDesc.textContent = ui.loadError
-    refs.emptyChromeBtn.textContent = '收 Chrome 标签页'
-    refs.emptyImportBtn.textContent = '粘贴链接'
+    setActionButton(refs.emptyChromeBtn, 'download', '收 Chrome 标签页')
+    setActionButton(refs.emptyImportBtn, 'plus', '粘贴链接')
     return
   }
   if (ui.search.trim()) {
@@ -992,11 +1003,35 @@ function renderSyncPill() {
   refs.syncBtn.classList.remove('is-ok', 'is-bad', 'is-off')
   refs.syncBtn.classList.add(tone)
   refs.syncLabel.textContent = label
-  refs.syncIcon.replaceChildren(svgIcon(iconName, 16))
-  refs.syncIcon.classList.toggle('bw-spin', isBusy('sync') || iconName === 'refresh')
-  refs.syncBtn.title = syncState.configured
+  setIcon(refs.syncIcon, iconName, 15)
+    .classList.toggle('bw-spin', isBusy('sync') || iconName === 'refresh')
+
+  let footLabel = '等待首次同步'
+  let footTone = 'idle'
+  if (isBusy('sync')) {
+    footLabel = '正在同步…'
+    footTone = 'busy'
+  } else if (!syncState.configured) {
+    footLabel = '云同步未配置'
+    footTone = 'off'
+  } else if (syncState.lastError) {
+    footLabel = '同步异常，可在右上角查看'
+    footTone = 'bad'
+  } else if (syncState.running) {
+    footLabel = '正在同步…'
+    footTone = 'busy'
+  } else if (syncState.lastSyncAt) {
+    footLabel = `已同步 · ${formatRelative(syncState.lastSyncAt)}`
+    footTone = 'ok'
+  }
+  refs.syncFoot.dataset.tone = footTone
+  refs.syncFootText.textContent = footLabel
+
+  const syncTitle = syncState.configured
     ? `云同步：${formatDateTime(syncState.lastSyncAt)}${syncState.lastError ? ` · ${syncState.lastError}` : ''}`
     : '在 设置 → 连接 → 云同步 中配置'
+  refs.syncBtn.title = syncTitle
+  refs.syncFoot.title = syncTitle
   refs.syncBtn.disabled = ui.loading
 }
 
@@ -1560,7 +1595,7 @@ async function refreshFromHost(silent = false) {
     if (!silent) ui.loading = false
   } catch (cause) {
     const message = errorText(cause)
-    if (!ui.painted && !silent) {
+    if (!ui.hydrated && !silent) {
       ui.loadError = message
       ui.loading = false
       renderAll()
@@ -1576,14 +1611,24 @@ async function refreshFromHost(silent = false) {
       renderAll()
     }
     if (inIframe) void refreshSyncState(false)
-    markPainted()
+    markHydrated()
   }
 }
 
 function markPainted() {
   if (ui.painted) return
   ui.painted = true
-  postToHost('pane:painted')
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    postToHost('pane:painted')
+  }))
+}
+
+function markHydrated() {
+  if (ui.hydrated) return
+  ui.hydrated = true
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    postToHost('pane:hydrated')
+  }))
 }
 
 async function openVideo(key) {
@@ -1751,12 +1796,14 @@ async function syncNow() {
 }
 
 function wireStaticEvents() {
-  setIcon(refs.newFolderBtn, 'plus', 16)
+  setIcon(refs.newFolderBtn, 'plus', 15)
+  setIcon(refs.autoBtn, 'sparkles', 15)
   setIcon(refs.searchIcon, 'search', 15)
-  setIcon(refs.sortIcon, 'chevronDown', 14)
   setIcon(refs.chromeIcon, 'download', 15)
   setIcon(refs.importIcon, 'plus', 15)
-  setIcon(refs.syncIcon, 'cloud', 16)
+  setIcon(refs.syncIcon, 'cloud', 15)
+  setActionButton(refs.emptyChromeBtn, 'download', '收 Chrome 标签页')
+  setActionButton(refs.emptyImportBtn, 'plus', '粘贴链接')
   refs.newFolderBtn.addEventListener('click', startNewFolder)
   refs.searchInput.addEventListener('input', () => {
     ui.search = refs.searchInput.value
@@ -1820,8 +1867,8 @@ function wireStaticEvents() {
 function renderSidebarSelectedOnly() {
   for (const row of refs.folderNav.querySelectorAll('.bw-folder-row')) {
     const selected = row.dataset.folder === ui.selectedFolder
-    row.classList.toggle('is-selected', selected)
-    if (selected) row.setAttribute('aria-current', 'true')
+    row.classList.toggle('is-active', selected)
+    if (selected) row.setAttribute('aria-current', 'page')
     else row.removeAttribute('aria-current')
   }
 }
@@ -1854,6 +1901,8 @@ async function init() {
   }
   showProgress('正在读取待看…', true)
   postToHost('pane:ready')
+  // The static shell and local progress line are already visible in the DOM.
+  markPainted()
   const [savedSort, savedFolder] = await Promise.all([
     storageGet(STORAGE_SORT),
     storageGet(STORAGE_FOLDER),

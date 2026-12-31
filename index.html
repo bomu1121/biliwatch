@@ -18,56 +18,58 @@
     <link rel="stylesheet" href="./src/app.css" />
   </head>
   <body>
-    <div id="app" class="bw-app wf-app">
-      <aside class="bw-side">
-        <div class="bw-side-head">
-          <span class="bw-side-title">收藏夹</span>
-          <button id="newFolderBtn" class="wf-icon-btn" type="button" aria-label="新建收藏夹" title="新建收藏夹"></button>
+    <div id="app" class="wf-workbench bw-app">
+      <header class="wf-commandbar bw-commandbar">
+        <h1 class="wf-commandbar-title">全部视频</h1>
+        <span id="countMeta" class="wf-commandbar-context bw-count-meta"></span>
+        <div class="wf-commandbar-actions bw-command-actions">
+          <button id="autoBtn" class="wf-icon-btn" type="button" aria-label="自动整理收藏夹" title="自动整理收藏夹">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
+          </button>
+          <button id="chromeBtn" class="wf-btn bw-action-btn" type="button" title="读取 Chrome 本机会话中的 B 站视频页">
+            <span id="chromeIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></span>
+            <span class="bw-btn-label">收 Chrome</span>
+          </button>
+          <button id="importBtn" class="wf-btn wf-btn-primary" type="button">
+            <span id="importIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+            <span class="bw-btn-label">导入</span>
+          </button>
+          <button id="syncBtn" class="wf-btn wf-btn-ghost bw-sync-btn" type="button" aria-haspopup="dialog">
+            <span id="syncIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
+            <span id="syncLabel" class="bw-btn-label">同步</span>
+          </button>
         </div>
-        <nav id="folderNav" class="bw-folder-nav" aria-label="收藏夹"></nav>
-        <div class="bw-side-foot">
+      </header>
+
+      <aside class="wf-sidebar bw-side">
+        <div class="wf-sidebar-head bw-side-head">
+          <span class="bw-side-title">收藏夹</span>
+          <button id="newFolderBtn" class="wf-icon-btn" type="button" aria-label="新建收藏夹" title="新建收藏夹">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </button>
+        </div>
+        <nav id="folderNav" class="wf-sidebar-nav bw-folder-nav" aria-label="收藏夹"></nav>
+        <div id="syncFoot" class="wf-sidebar-footer bw-side-foot" data-tone="idle">
           <span class="bw-side-foot-dot" aria-hidden="true"></span>
-          <span>视频与收藏夹随文溯同步</span>
+          <span id="syncFootText" class="bw-side-foot-text">正在检查同步状态…</span>
         </div>
       </aside>
 
-      <main class="bw-main">
-        <header class="bw-top">
-          <div class="bw-title-block">
-            <h1>待看</h1>
-            <span id="countMeta" class="bw-count-meta"></span>
-          </div>
-          <div class="bw-toolbar">
-            <label class="wf-search bw-search">
-              <span id="searchIcon" aria-hidden="true"></span>
-              <input id="searchInput" type="search" placeholder="搜索标题或 UP 主" aria-label="搜索标题或 UP 主" autocomplete="off" />
-            </label>
-            <label class="bw-sort-wrap" title="排序方式">
-              <span id="sortIcon" aria-hidden="true"></span>
-              <select id="sortSelect" class="wf-select bw-sort" aria-label="排序方式">
-                <option value="manual">手动排序</option>
-                <option value="added">最近添加</option>
-                <option value="opened">最近打开</option>
-                <option value="title">标题</option>
-                <option value="duration">时长</option>
-                <option value="author">UP 主</option>
-              </select>
-            </label>
-            <button id="autoBtn" class="wf-icon-btn" type="button" aria-label="自动整理收藏夹" title="自动整理收藏夹"></button>
-            <button id="chromeBtn" class="wf-btn bw-action-btn" type="button" title="读取 Chrome 本机会话中的 B 站视频页">
-              <span id="chromeIcon" aria-hidden="true"></span>
-              <span>收 Chrome</span>
-            </button>
-            <button id="importBtn" class="wf-btn wf-btn-primary" type="button">
-              <span id="importIcon" aria-hidden="true"></span>
-              <span>导入</span>
-            </button>
-            <button id="syncBtn" class="wf-btn wf-btn-ghost bw-sync-btn" type="button" aria-haspopup="dialog">
-              <span id="syncIcon" aria-hidden="true"></span>
-              <span id="syncLabel">同步</span>
-            </button>
-          </div>
-        </header>
+      <main class="wf-main bw-main">
+        <div class="wf-content-toolbar bw-top">
+          <label class="wf-search bw-search">
+            <span id="searchIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input id="searchInput" type="search" placeholder="搜索标题或 UP 主" aria-label="搜索标题或 UP 主" autocomplete="off" />
+          </label>
+          <select id="sortSelect" class="wf-select bw-sort" aria-label="排序方式" title="排序方式">
+            <option value="manual">手动排序</option>
+            <option value="added">最近添加</option>
+            <option value="opened">最近打开</option>
+            <option value="title">标题</option>
+            <option value="duration">时长</option>
+            <option value="author">UP 主</option>
+          </select>
+        </div>
 
         <div id="progress" class="bw-progress" hidden>
           <span class="wf-quiet-line bw-progress-line" aria-hidden="true"></span>
@@ -77,22 +79,31 @@
         <section id="content" class="bw-content" aria-label="视频列表">
           <div id="grid" class="bw-grid"></div>
           <div id="empty" class="bw-empty" hidden>
-            <div class="bw-empty-mark" aria-hidden="true"></div>
+            <div class="bw-empty-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/><path d="m16 12 5 3-5 3v-6Z"/></svg>
+            </div>
             <h2 id="emptyTitle">这里还没有视频</h2>
             <p id="emptyDesc">把 Chrome 里打开着的 B 站视频收进来，或粘贴几条链接。</p>
             <div class="bw-empty-actions">
-              <button id="emptyChromeBtn" class="wf-btn wf-btn-primary" type="button">收 Chrome 标签页</button>
-              <button id="emptyImportBtn" class="wf-btn" type="button">粘贴链接</button>
+              <button id="emptyChromeBtn" class="wf-btn wf-btn-primary" type="button">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>收 Chrome 标签页</span>
+              </button>
+              <button id="emptyImportBtn" class="wf-btn" type="button">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>粘贴链接</span>
+              </button>
             </div>
           </div>
         </section>
       </main>
 
-      <div id="popoverRoot"></div>
-      <div id="overlayRoot"></div>
-      <div id="menuRoot"></div>
-      <div id="toastRoot" class="bw-toasts" role="status" aria-live="polite"></div>
     </div>
+
+    <div id="popoverRoot"></div>
+    <div id="overlayRoot"></div>
+    <div id="menuRoot"></div>
+    <div id="toastRoot" class="bw-toasts" role="status" aria-live="polite"></div>
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>
